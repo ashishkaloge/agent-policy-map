@@ -4,8 +4,8 @@
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Compare what Codex CLI, Claude Code, Cursor IDE, and GitHub Copilot CLI can
-see for one file, side by side.**
+**Compare what Codex CLI, Claude Code, Cursor IDE (now the Grok Build desktop
+app), and GitHub Copilot CLI can see for one file, side by side.**
 
 `agent-policy-map` is a local, read-only debugger for coding-agent instruction
 discovery, activation, ordering, and possible conflicts. It needs no account,
@@ -67,6 +67,15 @@ content is treated as data and is never printed, executed, or modified by
 “Current evidence” means deterministic tests pass for the modeled file formats
 and a real public checkout can be scanned. It does not prove that an agent
 loaded or followed an instruction in a live session.
+
+Cursor was renamed Grok Build on 30 November 2026. The Cursor IDE adapter, its
+fixtures and its tests predate the rename and follow the rule loading Cursor
+documented then. On 10 December 2026, the
+[rules documentation](https://docs.grok.com/build/agents-window/rules) for
+Grok Build's desktop app, the Agents Window, still described `.mdc` rules in
+`.cursor/rules` with the four activation modes the adapter models, and
+`AGENTS.md` in the project root and subdirectories. Grok Build's Terminal UI
+(`grok`) does not load `.mdc` rules and is not modeled.
 
 The tool is a standalone scanner, not an agent plugin or hook. You do not need
 to install Claude Code, Codex, Cursor, or Copilot to inspect their local policy
@@ -445,7 +454,7 @@ Official behavior references:
 - [Codex AGENTS.md configuration](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 - [Codex skills](https://learn.chatgpt.com/docs/build-skills)
 - [Claude Code memory](https://code.claude.com/docs/en/memory)
-- [Cursor rules](https://cursor.com/docs/rules)
+- [Grok Build Agents Window rules (formerly Cursor rules)](https://docs.grok.com/build/agents-window/rules)
 - [Copilot CLI custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)
 - [Copilot custom instruction precedence](https://docs.github.com/en/copilot/concepts/prompting/response-customization)
 
