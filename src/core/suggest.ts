@@ -19,7 +19,7 @@ export const SUGGESTION_DOCS = {
   claudeExcludes:
     "https://code.claude.com/docs/en/memory#exclude-specific-claude-md-files",
   codex: "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-  cursor: "https://cursor.com/docs/rules",
+  cursor: "https://docs.grok.com/build/agents-window/rules",
   copilot:
     "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
 } as const;
