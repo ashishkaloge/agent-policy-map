@@ -170,7 +170,7 @@ export const cursorAdapter: AgentAdapter = {
         kind: "cursor-external-rules",
         state: "unknown-external",
         matchReason:
-          "User rules and team rules are configured in the Cursor account/dashboard and are not stored locally",
+          "User rules and team rules are configured in the Cursor (now Grok Build) account/dashboard and are not stored locally",
       }),
     );
 

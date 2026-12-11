@@ -62,6 +62,9 @@ describe("cli smoke (built dist)", () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toContain("ACTIVE");
     expect(r.stdout).toContain("Agent:   cursor (Cursor IDE)");
+    expect(r.stdout).toContain(
+      "User rules and team rules are configured in the Cursor (now Grok Build) account/dashboard",
+    );
   });
 
   it("inspect --json emits a valid PolicyMap", () => {
@@ -125,6 +128,8 @@ describe("cli smoke (built dist)", () => {
     expect(r.stdout).toContain(
       "[5] https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools",
     );
+    expect(r.stdout).toContain("[2] https://docs.grok.com/build/agents-window/rules");
+    expect(r.stdout).not.toContain("https://cursor.com/");
   });
 
   it("compare keeps warning diagnostics visible in human output", () => {

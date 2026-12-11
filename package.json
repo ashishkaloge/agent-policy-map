@@ -8,6 +8,7 @@
     "codex-cli",
     "claude-code",
     "cursor",
+    "grok-build",
     "copilot",
     "github-copilot",
     "agent-policy",
