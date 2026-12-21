@@ -22,7 +22,7 @@ npx agent-policy-map@latest compare src/checkout.ts --cwd . --root .
 
 ### Compare Codex CLI, Claude Code, Cursor and GitHub Copilot CLI
 
-Here is what the command finds in the [checkout example](https://github.com/ashishkaloge/agent-policy-map/tree/main/fixtures/compare/checkout).
+Here is what the command finds in the [checkout example](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/README.md).
 The flags model a launch at the project root. Without `--cwd`, the CLI
 assumes the directory containing the target file.
 
@@ -75,8 +75,8 @@ node dist/cli.js compare fixtures/copilot/basic/src/app.ts \
 
 ### Why does Codex miss a nested AGENTS.md?
 
-In the [sample project](https://github.com/ashishkaloge/agent-policy-map/tree/main/fixtures/copilot/basic), the target is `src/app.ts`
-but the first command models launching the agent from the project root.
+The sample targets [`src/app.ts`](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/copilot/basic/src/app.ts),
+and the first command models launching the agent from the project root.
 Now keep the target and change only the launch directory to `src`.
 
 ```bash
@@ -590,7 +590,7 @@ security-relevant policy results privately. See [SECURITY.md](https://github.com
 - [coding-agent-guidelines](https://github.com/ashishkaloge/coding-agent-guidelines)
 - [production-launch-prompts](https://github.com/ashishkaloge/production-launch-prompts)
 - [awesome-agentic-engineering](https://github.com/ashishkaloge/awesome-agentic-engineering)
-- [Trim Instructions](https://github.com/ashishkaloge/coding-agent-guidelines/tree/main/skills/trim-instructions) reviews duplicate instructions and proposes a diff after you check which files apply.
+- [Trim Instructions](https://github.com/ashishkaloge/coding-agent-guidelines/blob/main/skills/trim-instructions/SKILL.md) reviews duplicate instructions and proposes a diff after you check which files apply.
 
 Maintainers: see [npm releases](https://github.com/ashishkaloge/agent-policy-map/blob/main/RELEASING.md) for the trusted publishing workflow.
 
