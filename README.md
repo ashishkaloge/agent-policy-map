@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ashishkaloge/agent-policy-map/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishkaloge/agent-policy-map/actions/workflows/ci.yml)
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/ashishkaloge/agent-policy-map/blob/main/LICENSE)
 
 ## Which rules will my coding agent load for this file?
 
@@ -14,25 +14,25 @@ connecting to a live agent.
 
 From your project root, replace `src/checkout.ts` with any existing file.
 Use Node.js 20 or newer. To try the command without your own project,
-[run the standalone example](fixtures/compare/checkout/README.md).
+[run the standalone example](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/README.md).
 
 ```bash
-npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd . --root .
+npx agent-policy-map@latest compare src/checkout.ts --cwd . --root .
 ```
 
 ### Compare Codex CLI, Claude Code, Cursor and GitHub Copilot CLI
 
-Here is what the command finds in the [checkout example](fixtures/compare/checkout).
+Here is what the command finds in the [checkout example](https://github.com/ashishkaloge/agent-policy-map/tree/main/fixtures/compare/checkout).
 The flags model a launch at the project root. Without `--cwd`, the CLI
 assumes the directory containing the target file.
 
 | Instruction source | Codex CLI | Claude Code | Cursor IDE | Copilot CLI |
 | --- | --- | --- | --- | --- |
-| [AGENTS.md](fixtures/compare/checkout/AGENTS.md) | Active | — | Active | Active |
-| [src/AGENTS.md](fixtures/compare/checkout/src/AGENTS.md) | — | — | Active | Active |
-| [CLAUDE.md](fixtures/compare/checkout/CLAUDE.md) | — | Active | — | Active |
-| [Cursor TypeScript rule](fixtures/compare/checkout/.cursor/rules/checkout.mdc) | — | — | Active | — |
-| [Copilot Python rule](fixtures/compare/checkout/.github/instructions/python.instructions.md) | — | — | — | Excluded |
+| [AGENTS.md](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/AGENTS.md) | Active | — | Active | Active |
+| [src/AGENTS.md](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/src/AGENTS.md) | — | — | Active | Active |
+| [CLAUDE.md](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/CLAUDE.md) | — | Active | — | Active |
+| [Cursor TypeScript rule](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/.cursor/rules/checkout.mdc) | — | — | Active | — |
+| [Copilot Python rule](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/.github/instructions/python.instructions.md) | — | — | — | Excluded |
 
 A dash means the adapter didn't discover the file. Copilot found the
 Python rule but excluded it because the target is TypeScript.
@@ -42,11 +42,11 @@ The root asks for pnpm and `src/AGENTS.md` asks for npm. Cursor and
 Copilot see both. Codex follows the launch directory. Claude Code uses
 the existing `CLAUDE.md` in its default mode.
 
-[Run the example and change one input](fixtures/compare/checkout/README.md)
+[Run the example and change one input](https://github.com/ashishkaloge/agent-policy-map/blob/main/fixtures/compare/checkout/README.md)
 to see Codex pick up the second rule. You can also
 [inspect a single agent](#inspect) or [export JSON](#json-output).
 
-![Agent Policy Map compares one target across Codex CLI, Claude Code, Cursor IDE, and GitHub Copilot CLI](docs/assets/agent-policy-map-demo.svg)
+![Agent Policy Map compares one target across Codex CLI, Claude Code, Cursor IDE, and GitHub Copilot CLI](https://raw.githubusercontent.com/ashishkaloge/agent-policy-map/main/docs/assets/agent-policy-map-demo.svg)
 
 ## Install
 
@@ -54,11 +54,11 @@ The one-off command above uses npm. To install a local development
 dependency, run these commands at the project root.
 
 ```bash
-npm install --save-dev agent-policy-map@0.1.1
+npm install --save-dev --save-exact agent-policy-map@latest
 npx agent-policy-map --help
 ```
 
-Version 0.1.1 is a public preview. Review the supported surfaces and limitations
+This CLI is a public preview. Review the supported surfaces and limitations
 below before relying on its results.
 
 ## 60-second demo from source
@@ -75,7 +75,7 @@ node dist/cli.js compare fixtures/copilot/basic/src/app.ts \
 
 ### Why does Codex miss a nested AGENTS.md?
 
-In the [sample project](fixtures/copilot/basic), the target is `src/app.ts`
+In the [sample project](https://github.com/ashishkaloge/agent-policy-map/tree/main/fixtures/copilot/basic), the target is `src/app.ts`
 but the first command models launching the agent from the project root.
 Now keep the target and change only the launch directory to `src`.
 
@@ -409,7 +409,7 @@ UNKNOWN-EXTERNAL
   reason: Bundled system skills come from the running Codex host and cannot be inspected as a stable local catalog
 
 DIAGNOSTICS
-- [warn] possible-conflict: Possible package manager conflict: ./AGENTS.md endorses npm; ./apps/api/AGENTS.md endorses pnpm
+- [warn] possible-conflict: Possible package manager conflict: ./AGENTS.md:3 endorses npm; ./apps/api/AGENTS.md:3 endorses pnpm
 
 ASSUMPTIONS
 - Global Codex instructions ($CODEX_HOME/AGENTS.override.md or AGENTS.md) were not inspected. Pass --include-user to include them.
@@ -435,9 +435,9 @@ npm --silent run cli -- compare src/cli.ts --cwd . --root . --json
   applies, with the `agent`, a short `text`, and the documentation `reference`;
 - each surface's assumptions, diagnostics, and context estimate.
 
-The source build adds optional one-based `lines` to `possible-conflict`
+Version 0.1.2 adds optional one-based `lines` to `possible-conflict`
 diagnostics. Each entry matches the path and redacted evidence at the
-same index. The published npm preview 0.1.1 has no `lines` field.
+same index. Version 0.1.1 has no `lines` field.
 
 `inspect` and `discover` emit a versioned `PolicyMap` containing:
 
@@ -542,7 +542,7 @@ behavior is isolated behind one normalized policy-map contract. `compare`
 composes those same results and does not add separate discovery logic. Shared
 safety, matching, diagnostics, and rendering stay agent-independent.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the data flow, module boundaries,
+See [ARCHITECTURE.md](https://github.com/ashishkaloge/agent-policy-map/blob/main/ARCHITECTURE.md) for the data flow, module boundaries,
 extension rules, and test strategy.
 
 ## Develop
@@ -576,14 +576,14 @@ Version 1 does not:
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. New
+Read [CONTRIBUTING.md](https://github.com/ashishkaloge/agent-policy-map/blob/main/CONTRIBUTING.md) before opening a pull request. New
 discovery or precedence behavior must cite current official documentation and
 include public fixtures for matches, exclusions, ambiguity, and failure cases.
 
 ## Security
 
 Report unintended reads, path escapes, content leakage, content execution, or
-security-relevant policy results privately. See [SECURITY.md](SECURITY.md).
+security-relevant policy results privately. See [SECURITY.md](https://github.com/ashishkaloge/agent-policy-map/blob/main/SECURITY.md).
 
 ## Related projects
 
@@ -592,8 +592,8 @@ security-relevant policy results privately. See [SECURITY.md](SECURITY.md).
 - [awesome-agentic-engineering](https://github.com/ashishkaloge/awesome-agentic-engineering)
 - [Trim Instructions](https://github.com/ashishkaloge/coding-agent-guidelines/tree/main/skills/trim-instructions) reviews duplicate instructions and proposes a diff after you check which files apply.
 
-Maintainers: see [npm releases](RELEASING.md) for the trusted publishing workflow.
+Maintainers: see [npm releases](https://github.com/ashishkaloge/agent-policy-map/blob/main/RELEASING.md) for the trusted publishing workflow.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/ashishkaloge/agent-policy-map/blob/main/LICENSE)
