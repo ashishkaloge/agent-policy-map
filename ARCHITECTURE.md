@@ -208,7 +208,10 @@ imports, cycles, path escapes, duplicate hashes, and documented exclusions.
 
 Natural-language contradiction detection is deliberately narrow. Heuristic
 findings use the `possible-conflict` code, short redacted evidence, and source
-paths. They never claim complete semantic understanding.
+paths. For these findings, `lines` holds the one-based start of each matched
+directive in `paths` order. Excerpts come from the matched lines so that an
+earlier mention of a tool cannot replace the evidence. A possible conflict
+requires human review.
 
 Diagnostic levels do not control CLI exit status. Invalid CLI usage exits
 non-zero; completed inspection commands exit zero and expose policy findings in

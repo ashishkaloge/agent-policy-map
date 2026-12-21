@@ -129,6 +129,37 @@ describe("context estimate", () => {
 });
 
 describe("possible conflict detection", () => {
+  it("cites the matching rule, not an earlier mention or a substring", () => {
+    const [issue] = detectConflicts([
+      { path: "./a.md", content: "The pnpm store\r\n\r\nUse npm for tests." },
+      { path: "./b.md", content: "# Tools\nPrefer pnpm for builds." },
+    ]);
+    expect(issue?.paths).toEqual(["./a.md", "./b.md"]);
+    expect(issue?.lines).toEqual([3, 2]);
+    expect(issue?.evidence).toEqual(["Use npm for tests.", "Prefer pnpm for builds."]);
+    expect(issue?.message).toContain("./a.md:3");
+    expect(issue?.message).toContain("./b.md:2");
+  });
+
+  it("locates both sides of a negation and keeps evidence redacted", () => {
+    const [issue] = detectConflicts([
+      { path: "./a.md", content: "Never use yarn.\nUse yarn for tests." },
+      { path: "./b.md", content: "\nNever use yarn. token=synthetic-value" },
+    ].reverse());
+    expect(issue?.lines).toEqual([2, 2]);
+    expect(issue?.evidence?.[0]).toBe("Use yarn for tests.");
+    expect(JSON.stringify(issue)).not.toContain("synthetic-value");
+  });
+
+  it("keeps the start line and verb of a wrapped rule", () => {
+    const [issue] = detectConflicts([
+      { path: "./a.md", content: "# Setup\nUse\n  npm for tests." },
+      { path: "./b.md", content: "Prefer pnpm." },
+    ]);
+    expect(issue?.lines).toEqual([2, 1]);
+    expect(issue?.evidence?.[0]).toBe("Use npm for tests.");
+  });
+
   it("detects explicit negation regardless of source order", () => {
     for (const entries of [
       [

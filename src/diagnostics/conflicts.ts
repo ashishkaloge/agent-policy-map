@@ -26,35 +26,40 @@ function isNegatedAt(content: string, index: number): boolean {
   return /(?:do not|don't|never|avoid(?: using)?)\s*$/i.test(prefix);
 }
 
-function firstLineContaining(content: string, needle: string): string {
-  const lines = content.split(/\r?\n/);
-  const lower = needle.toLowerCase();
-  for (const line of lines) {
-    if (line.toLowerCase().includes(lower)) return excerpt(line);
-  }
-  return excerpt(needle);
+type Finding = { path: string; line: number; evidence: string };
+
+/** Regex matches arrive in offset order. Walk the lines once per scan. */
+function locateMatches({ path, content }: ContentEntry) {
+  let start = 0;
+  let line = 1;
+  let end = content.indexOf("\n");
+  return (match: RegExpExecArray): Finding => {
+    while (end !== -1 && end < match.index) {
+      start = end + 1;
+      line++;
+      end = content.indexOf("\n", start);
+    }
+    // A directive can wrap after the verb. Include the line with its object.
+    const last = match.index + match[0].length;
+    const stop = end < last && end !== -1 ? content.indexOf("\n", last) : end;
+    return { path, line, evidence: excerpt(content.slice(start, stop === -1 ? undefined : stop)) };
+  };
 }
 
 /** Detect endorsements of conflicting members within an exclusive group. */
 function detectGroupConflicts(entries: ContentEntry[]): Diagnostic[] {
   const out: Diagnostic[] = [];
   for (const group of EXCLUSIVE_GROUPS) {
-    const endorsedBy = new Map<string, { path: string; evidence: string }>();
+    const endorsedBy = new Map<string, Finding>();
     for (const entry of entries) {
       ENDORSE_RE.lastIndex = 0;
       let m: RegExpExecArray | null;
-      const seen = new Set<string>();
+      const locate = locateMatches(entry);
       while ((m = ENDORSE_RE.exec(entry.content)) !== null) {
         if (isNegatedAt(entry.content, m.index)) continue;
         const tok = normalizedToken(m[1] ?? "");
-        if (group.members.includes(tok) && !seen.has(tok)) {
-          seen.add(tok);
-          if (!endorsedBy.has(tok)) {
-            endorsedBy.set(tok, {
-              path: entry.path,
-              evidence: firstLineContaining(entry.content, tok),
-            });
-          }
+        if (group.members.includes(tok) && !endorsedBy.has(tok)) {
+          endorsedBy.set(tok, locate(m));
         }
       }
     }
@@ -64,9 +69,10 @@ function detectGroupConflicts(entries: ContentEntry[]): Diagnostic[] {
         code: "possible-conflict",
         level: "warning",
         message: `Possible ${group.name} conflict: ${parts
-          .map(([tok, info]) => `${info.path} endorses ${tok}`)
+          .map(([tok, info]) => `${info.path}:${info.line} endorses ${tok}`)
           .join("; ")}`,
         paths: parts.map(([, info]) => info.path),
+        lines: parts.map(([, info]) => info.line),
         evidence: parts.map(([, info]) => info.evidence),
       });
     }
@@ -76,15 +82,16 @@ function detectGroupConflicts(entries: ContentEntry[]): Diagnostic[] {
 
 /** Detect a token that one source says to use and another says to avoid. */
 function detectNegationConflicts(entries: ContentEntry[]): Diagnostic[] {
-  const positive = new Map<string, { path: string; evidence: string }>();
-  const negative = new Map<string, { path: string; evidence: string }>();
+  const positive = new Map<string, Finding>();
+  const negative = new Map<string, Finding>();
 
   const collect = (
     re: RegExp,
-    map: Map<string, { path: string; evidence: string }>,
+    map: Map<string, Finding>,
     entry: ContentEntry,
     skipNegated: boolean,
   ): void => {
+    const locate = locateMatches(entry);
     re.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = re.exec(entry.content)) !== null) {
@@ -92,7 +99,7 @@ function detectNegationConflicts(entries: ContentEntry[]): Diagnostic[] {
       const tok = normalizedToken(m[1] ?? "");
       if (tok.length < 2) continue;
       if (!map.has(tok)) {
-        map.set(tok, { path: entry.path, evidence: firstLineContaining(entry.content, m[0]) });
+        map.set(tok, locate(m));
       }
     }
   };
@@ -109,8 +116,9 @@ function detectNegationConflicts(entries: ContentEntry[]): Diagnostic[] {
       out.push({
         code: "possible-conflict",
         level: "warning",
-        message: `Possible conflict on "${tok}": ${pos.path} says to use it while ${neg.path} says to avoid it`,
+        message: `Possible conflict on "${tok}": ${pos.path}:${pos.line} says to use it while ${neg.path}:${neg.line} says to avoid it`,
         paths: [pos.path, neg.path],
+        lines: [pos.line, neg.line],
         evidence: [pos.evidence, neg.evidence],
       });
     }

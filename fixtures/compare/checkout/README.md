@@ -1,0 +1,55 @@
+# Why do coding agents disagree about the package manager?
+
+This small project deliberately gives its root and frontend different
+instructions. You can inspect a single [TypeScript file](src/checkout.ts)
+without installing an editor, signing in or calling an AI service.
+
+Use Node.js 20 or newer. From a fresh checkout, run the published preview
+in this folder. npm may need network access to install the CLI.
+
+```sh
+git clone https://github.com/ashishkaloge/agent-policy-map.git
+cd agent-policy-map/fixtures/compare/checkout
+npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd . --root .
+npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd src --root .
+```
+
+## Read the difference
+
+| Launch directory | Agents reporting a possible conflict |
+| --- | --- |
+| Project root | Cursor IDE and GitHub Copilot CLI |
+| `src` | Codex CLI, Cursor IDE and GitHub Copilot CLI |
+
+[AGENTS.md line 4](AGENTS.md#L4) asks for pnpm across the workspace.
+[src/AGENTS.md line 3](src/AGENTS.md#L3) asks for npm in the frontend.
+[Codex walks from the root to the launch directory](https://developers.openai.com/codex/guides/agents-md/).
+Changing `--cwd` brings both files into that path. The target stays the same.
+
+[Claude Code](https://code.claude.com/docs/en/memory#agents-md) has its
+own [CLAUDE.md](CLAUDE.md) here, so the default model skips the AGENTS.md
+fallback. The [Cursor rule](.cursor/rules/checkout.mdc) matches the TypeScript
+file. The [Copilot rule](.github/instructions/python.instructions.md)
+only matches Python files.
+
+Check the package manifests, lockfiles and CI commands before changing
+either rule. A separate frontend might intentionally use a different tool.
+The scanner cannot decide that for you.
+
+## Check a change in a script
+
+Add `--json` to either command. Read each agent's `diagnostics` and look
+for `possible-conflict`. A successful command can still have warnings.
+Keep reports private when scanning your own repository.
+
+The npm preview identifies the files. For line numbers and excerpts taken
+from the actual matching instructions, use the source build. From this
+example directory, run the following in the same shell.
+
+```sh
+(cd ../../.. && npm ci && npm run build)
+node ../../../dist/cli.js compare src/checkout.ts --cwd src --root .
+```
+
+Look for `./AGENTS.md:4` and `./src/AGENTS.md:3`. The earlier cache note
+on line 3 of the root file mentions pnpm without requiring anyone to use it.

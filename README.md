@@ -4,29 +4,53 @@
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Which instruction files apply to the file you're editing?**
+## Which rules will my coding agent load for this file?
 
-Agent Policy Map compares `AGENTS.md`, `CLAUDE.md`, Cursor rules and GitHub
-Copilot instructions for a single file. It shows which rules each agent
-would load, what it skips and why. Compare Codex CLI, Claude Code, Cursor
-IDE (now the Grok Build desktop app) and GitHub Copilot CLI side by side.
+Agent Policy Map is a local, read-only CLI that compares `AGENTS.md`,
+`CLAUDE.md`, Cursor rules and GitHub Copilot instructions for one file.
+It explains why a rule applies, which files each agent skips and where
+two instructions might conflict. It models documented behaviour without
+connecting to a live agent.
 
-The CLI models documented behaviour. It cannot see a running agent's context.
-It reads your project without editing it and needs no account, API key or LLM.
+From your project root, replace `src/checkout.ts` with any existing file.
+Use Node.js 20 or newer.
+
+```bash
+npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd . --root .
+```
+
+### Compare Codex CLI, Claude Code, Cursor and GitHub Copilot CLI
+
+Here is what the command finds in the [checkout example](fixtures/compare/checkout).
+The flags model a launch at the project root. Without `--cwd`, the CLI
+assumes the directory containing the target file.
+
+| Instruction source | Codex CLI | Claude Code | Cursor IDE | Copilot CLI |
+| --- | --- | --- | --- | --- |
+| [AGENTS.md](fixtures/compare/checkout/AGENTS.md) | Active | — | Active | Active |
+| [src/AGENTS.md](fixtures/compare/checkout/src/AGENTS.md) | — | — | Active | Active |
+| [CLAUDE.md](fixtures/compare/checkout/CLAUDE.md) | — | Active | — | Active |
+| [Cursor TypeScript rule](fixtures/compare/checkout/.cursor/rules/checkout.mdc) | — | — | Active | — |
+| [Copilot Python rule](fixtures/compare/checkout/.github/instructions/python.instructions.md) | — | — | — | Excluded |
+
+A dash means the adapter didn't discover the file. Copilot found the
+Python rule but excluded it because the target is TypeScript.
+
+**Why do only two agents flag a possible package manager conflict?**
+The root asks for pnpm and `src/AGENTS.md` asks for npm. Cursor and
+Copilot see both. Codex follows the launch directory. Claude Code uses
+the existing `CLAUDE.md` in its default mode.
+
+[Run the example and change one input](fixtures/compare/checkout/README.md)
+to see Codex pick up the second rule. You can also
+[inspect a single agent](#inspect) or [export JSON](#json-output).
 
 ![Agent Policy Map compares one target across Codex CLI, Claude Code, Cursor IDE, and GitHub Copilot CLI](docs/assets/agent-policy-map-demo.svg)
 
 ## Install
 
-Requires Node.js 20 or newer.
-
-Run from your project root, replacing `src/app.ts` with an existing file:
-
-```bash
-npx agent-policy-map@0.1.1 compare src/app.ts --cwd . --root .
-```
-
-Or install the preview as a development dependency:
+The one-off command above uses npm. To install a local development
+dependency, run these commands at the project root.
 
 ```bash
 npm install --save-dev agent-policy-map@0.1.1
@@ -69,7 +93,7 @@ The Codex adapter follows the path from the root to the launch directory.
 Selecting a file inside `src` alone doesn't add that directory to the path.
 In this example Claude Code finds its own `CLAUDE.md` files. To share the
 root rules, the report suggests importing `@AGENTS.md` in `CLAUDE.md`.
-The compare command never prints or executes instruction text.
+The comparison omits full file contents. JSON diagnostics can include short redacted excerpts. The CLI never executes instructions.
 
 ## Support at a glance
 
@@ -85,14 +109,10 @@ The compare command never prints or executes instruction text.
 and a real public checkout can be scanned. It does not prove that an agent
 loaded or followed an instruction in a live session.
 
-Cursor was renamed Grok Build on 30 November 2026. The Cursor IDE adapter, its
-fixtures and its tests predate the rename and follow the rule loading Cursor
-documented then. On 10 December 2026, the
-[rules documentation](https://docs.grok.com/build/agents-window/rules) for
-Grok Build's desktop app, the Agents Window, still described `.mdc` rules in
-`.cursor/rules` with the four activation modes the adapter models, and
-`AGENTS.md` in the project root and subdirectories. Grok Build's Terminal UI
-(`grok`) does not load `.mdc` rules and is not modeled.
+The Cursor IDE adapter models desktop rules, now documented for the
+[Grok Build Agents Window](https://docs.grok.com/build/agents-window/rules).
+The Terminal UI can also load top-level `.mdc` files but handles nested
+folders differently. This adapter does not model the Terminal UI.
 
 The tool is a standalone scanner, not an agent plugin or hook. You do not need
 to install Claude Code, Codex, Cursor, or Copilot to inspect their local policy
@@ -414,7 +434,9 @@ npm --silent run cli -- compare src/cli.ts --cwd . --root . --json
   applies, with the `agent`, a short `text`, and the documentation `reference`;
 - each surface's assumptions, diagnostics, and context estimate.
 
-`suggestions` was added to version 1 without changing any existing field.
+The source build adds optional one-based `lines` to `possible-conflict`
+diagnostics. Each entry matches the path and redacted evidence at the
+same index. The published npm preview 0.1.1 has no `lines` field.
 
 `inspect` and `discover` emit a versioned `PolicyMap` containing:
 
