@@ -4,12 +4,15 @@
 [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](https://nodejs.org/)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Compare what Codex CLI, Claude Code, Cursor IDE (now the Grok Build desktop
-app), and GitHub Copilot CLI can see for one file, side by side.**
+**Which instruction files apply to the file you're editing?**
 
-`agent-policy-map` is a local, read-only debugger for coding-agent instruction
-discovery, activation, ordering, and possible conflicts. It needs no account,
-API key, telemetry service, network service, or LLM.
+Agent Policy Map compares `AGENTS.md`, `CLAUDE.md`, Cursor rules and GitHub
+Copilot instructions for a single file. It shows which rules each agent
+would load, what it skips and why. Compare Codex CLI, Claude Code, Cursor
+IDE (now the Grok Build desktop app) and GitHub Copilot CLI side by side.
+
+The CLI models documented behaviour. It cannot see a running agent's context.
+It reads your project without editing it and needs no account, API key or LLM.
 
 ![Agent Policy Map compares one target across Codex CLI, Claude Code, Cursor IDE, and GitHub Copilot CLI](docs/assets/agent-policy-map-demo.svg)
 
@@ -45,14 +48,28 @@ node dist/cli.js compare fixtures/copilot/basic/src/app.ts \
   --root fixtures/copilot/basic
 ```
 
-The result is a four-column policy matrix. It shows, for example, that
-`AGENTS.md` is active for Codex, Cursor, and Copilot in this fixture. Claude
-loads its existing `CLAUDE.md` files instead. It also gives the documented reason behind every
-meaningful difference and, where an agent's documented discovery rules allow
-it, a suggested change with a link to that documentation, such as adding
-`@AGENTS.md` to `CLAUDE.md` so Claude Code imports it. Discovered instruction
-content is treated as data and is never printed, executed, or modified by
-`compare`.
+### Why does Codex miss a nested AGENTS.md?
+
+In the [sample project](fixtures/copilot/basic), the target is `src/app.ts`
+but the first command models launching the agent from the project root.
+Now keep the target and change only the launch directory to `src`.
+
+```bash
+node dist/cli.js compare fixtures/copilot/basic/src/app.ts \
+  --cwd fixtures/copilot/basic/src \
+  --root fixtures/copilot/basic
+```
+
+| Codex CLI launch directory | Root `AGENTS.md` | `src/AGENTS.md` |
+| --- | --- | --- |
+| Project root | Active | Outside the launch path |
+| `src` | Active | Active |
+
+The Codex adapter follows the path from the root to the launch directory.
+Selecting a file inside `src` alone doesn't add that directory to the path.
+In this example Claude Code finds its own `CLAUDE.md` files. To share the
+root rules, the report suggests importing `@AGENTS.md` in `CLAUDE.md`.
+The compare command never prints or executes instruction text.
 
 ## Support at a glance
 
@@ -550,7 +567,7 @@ security-relevant policy results privately. See [SECURITY.md](SECURITY.md).
 - [coding-agent-guidelines](https://github.com/ashishkaloge/coding-agent-guidelines)
 - [production-launch-prompts](https://github.com/ashishkaloge/production-launch-prompts)
 - [awesome-agentic-engineering](https://github.com/ashishkaloge/awesome-agentic-engineering)
-- [awesome-agent-instructions](https://github.com/ashishkaloge/awesome-agent-instructions)
+- [Trim Instructions](https://github.com/ashishkaloge/coding-agent-guidelines/tree/main/skills/trim-instructions) reviews duplicate instructions and proposes a diff after you check which files apply.
 
 Maintainers: see [npm releases](RELEASING.md) for the trusted publishing workflow.
 
