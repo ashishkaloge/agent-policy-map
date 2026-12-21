@@ -13,7 +13,8 @@ two instructions might conflict. It models documented behaviour without
 connecting to a live agent.
 
 From your project root, replace `src/checkout.ts` with any existing file.
-Use Node.js 20 or newer.
+Use Node.js 20 or newer. To try the command without your own project,
+[run the standalone example](fixtures/compare/checkout/README.md).
 
 ```bash
 npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd . --root .

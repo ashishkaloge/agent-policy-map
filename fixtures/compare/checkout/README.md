@@ -4,14 +4,16 @@ This small project deliberately gives its root and frontend different
 instructions. You can inspect a single [TypeScript file](src/checkout.ts)
 without installing an editor, signing in or calling an AI service.
 
-Use Node.js 20 or newer. From a fresh checkout, run the published preview
-in this folder. npm may need network access to install the CLI.
+Use Node.js 20 or newer. Start in an empty directory and stay there
+for both comparisons. Running `npx` inside the CLI's own repository can
+select the local package before it has been built. npm may need network
+access to install the published preview.
 
 ```sh
-git clone https://github.com/ashishkaloge/agent-policy-map.git
-cd agent-policy-map/fixtures/compare/checkout
-npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd . --root .
-npx agent-policy-map@0.1.1 compare src/checkout.ts --cwd src --root .
+git clone --depth 1 https://github.com/ashishkaloge/agent-policy-map.git
+project=agent-policy-map/fixtures/compare/checkout
+npx agent-policy-map@0.1.1 compare "$project/src/checkout.ts" --cwd "$project" --root "$project"
+npx agent-policy-map@0.1.1 compare "$project/src/checkout.ts" --cwd "$project/src" --root "$project"
 ```
 
 ## Read the difference
@@ -43,11 +45,14 @@ for `possible-conflict`. A successful command can still have warnings.
 Keep reports private when scanning your own repository.
 
 The npm preview identifies the files. For line numbers and excerpts taken
-from the actual matching instructions, use the source build. From this
-example directory, run the following in the same shell.
+from the actual matching instructions, use the source build. From the same
+starting directory, run these commands.
 
 ```sh
-(cd ../../.. && npm ci && npm run build)
+cd agent-policy-map
+npm ci
+npm run build
+cd fixtures/compare/checkout
 node ../../../dist/cli.js compare src/checkout.ts --cwd src --root .
 ```
 
