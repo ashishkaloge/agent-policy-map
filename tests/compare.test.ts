@@ -32,6 +32,38 @@ function states(source: ComparisonSource, agent: AgentName): string[] {
 }
 
 describe("cross-agent comparison", () => {
+  it("reproduces the checkout comparison and isolates launch-directory effects", () => {
+    const root = fix("compare/checkout");
+    const target = path.join(root, "src/checkout.ts");
+    const atRoot = compareFixture(root, target);
+    const inSrc = compareFixture(root, target, path.join(root, "src"));
+    const expected = [
+      ["./AGENTS.md", "active", "", "active", "active"],
+      ["./src/AGENTS.md", "", "", "active", "active"],
+      ["./CLAUDE.md", "", "active", "", "active"],
+      ["./.cursor/rules/checkout.mdc", "", "", "active", ""],
+      ["./.github/instructions/python.instructions.md", "", "", "", "excluded"],
+    ] as const;
+    for (const [file, ...row] of expected) {
+      const source = sourceAt(atRoot.sources, file);
+      expect(Object.values(source.agents).map((entries) =>
+        entries.map((entry) => entry.state).join("/"),
+      ), file).toEqual(row);
+    }
+    expect(states(sourceAt(inSrc.sources, "./src/AGENTS.md"), "codex")).toEqual(["active"]);
+    const conflicts = (result: typeof atRoot, agent: AgentName) =>
+      result.agents[agent].diagnostics.filter((d) => d.code === "possible-conflict");
+    expect(conflicts(atRoot, "codex")).toEqual([]);
+    expect(conflicts(atRoot, "claude")).toEqual([]);
+    for (const agent of ["cursor", "copilot"] as const) {
+      expect(conflicts(atRoot, agent)).toHaveLength(1);
+      expect(conflicts(atRoot, agent)[0]?.lines).toEqual([4, 3]);
+    }
+    expect(conflicts(inSrc, "codex")[0]?.evidence).toEqual([
+      "Use pnpm for workspace scripts.", "Use npm for frontend scripts.",
+    ]);
+  });
+
   it("compares the four modeled surfaces in stable registry order", () => {
     const root = fix("copilot/basic");
     const result = compareFixture(

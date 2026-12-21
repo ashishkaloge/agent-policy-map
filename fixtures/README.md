@@ -10,6 +10,8 @@ so a contributor's real instruction files are never read.
 
 Layout:
 
+- [compare/checkout](compare/checkout) — one TypeScript file with a scoped Cursor rule,
+  an excluded Copilot rule and conflicting package manager instructions.
 - `codex/` — override replacement, nested order, current skill catalogs,
   invocation policy, and combined project-doc caps.
 - `claude/` — imports (relative, missing, fenced, cyclic, over-depth), scoped

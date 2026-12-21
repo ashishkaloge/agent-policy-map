@@ -1,0 +1,5 @@
+---
+globs: "src/**/*.ts"
+---
+
+Cover changes to the total with a unit test.

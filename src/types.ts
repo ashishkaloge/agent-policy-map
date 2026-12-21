@@ -55,6 +55,8 @@ export type Diagnostic = {
   message: string;
   /** Related display paths. */
   paths?: string[];
+  /** One-based rule locations for possible conflicts, in the same order as paths. */
+  lines?: number[];
   /** Short, credential-redacted excerpts backing the finding. */
   evidence?: string[];
 };
