@@ -109,6 +109,22 @@ try {
     "installed CLI did not recognize current Claude AGENTS.md fallback",
   );
 
+  const checkout = path.join(root, "fixtures", "compare", "checkout");
+  const conflictReport = JSON.parse(run(
+    bin,
+    ["compare", path.join(checkout, "src", "checkout.ts"),
+      "--cwd", path.join(checkout, "src"), "--root", checkout, "--json"],
+    consumerDir,
+  ));
+  const issue = conflictReport.agents.codex.diagnostics.find(
+    (entry) => entry.code === "possible-conflict",
+  );
+  assert(
+    issue?.lines?.[0] === 4 && issue.lines[1] === 3 &&
+      issue.evidence?.[0] === "Use pnpm for workspace scripts.",
+    "installed CLI did not cite the matching checkout rules",
+  );
+
   const libraryUrl = pathToFileURL(
     path.join(consumerDir, "node_modules", "agent-policy-map", "dist", "index.js"),
   ).href;

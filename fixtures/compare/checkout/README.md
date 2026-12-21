@@ -12,8 +12,8 @@ access to install the published preview.
 ```sh
 git clone --depth 1 https://github.com/ashishkaloge/agent-policy-map.git
 project=agent-policy-map/fixtures/compare/checkout
-npx agent-policy-map@0.1.1 compare "$project/src/checkout.ts" --cwd "$project" --root "$project"
-npx agent-policy-map@0.1.1 compare "$project/src/checkout.ts" --cwd "$project/src" --root "$project"
+npx agent-policy-map@latest compare "$project/src/checkout.ts" --cwd "$project" --root "$project"
+npx agent-policy-map@latest compare "$project/src/checkout.ts" --cwd "$project/src" --root "$project"
 ```
 
 ## Read the difference
@@ -44,9 +44,9 @@ Add `--json` to either command. Read each agent's `diagnostics` and look
 for `possible-conflict`. A successful command can still have warnings.
 Keep reports private when scanning your own repository.
 
-The npm preview identifies the files. For line numbers and excerpts taken
-from the actual matching instructions, use the source build. From the same
-starting directory, run these commands.
+Version 0.1.2 adds line numbers and excerpts from the matching instructions.
+If you have 0.1.1, you can check the same result with a source build.
+From the same starting directory, run these commands.
 
 ```sh
 cd agent-policy-map

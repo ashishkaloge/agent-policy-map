@@ -1,7 +1,7 @@
 {
   "name": "agent-policy-map",
-  "version": "0.1.1",
-  "description": "Compare which coding-agent instructions apply to one file across Codex, Claude Code, Cursor, and Copilot.",
+  "version": "0.1.2",
+  "description": "See which AGENTS.md, CLAUDE.md, Cursor rules and Copilot instructions apply to a file. Compare Codex CLI, Claude Code, Cursor and GitHub Copilot CLI side by side. A local, read-only CLI explains skipped rules and possible conflicts.",
   "keywords": [
     "agents",
     "codex",
@@ -15,7 +15,12 @@
     "cli",
     "AGENTS.md",
     "instructions",
-    "precedence"
+    "precedence",
+    "CLAUDE.md",
+    "cursor-rules",
+    "copilot-instructions",
+    "agent-instructions",
+    "rule-discovery"
   ],
   "author": "Ashish Kaloge",
   "license": "MIT",
